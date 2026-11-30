@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TSRC TVA Bridge PoC</title>
+  <style>
+    body{font:15px/1.5 -apple-system,"PingFang SC",sans-serif;margin:0;padding:16px;background:#fff;color:#111}
+    h1{font-size:17px;margin:0 0 8px}
+    .tag{display:inline-block;background:#eef;border:1px solid #99f;border-radius:4px;padding:2px 6px;font-size:12px}
+    pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:12px}
+    .ok{color:#0a7a29}.warn{color:#b33}
+  </style>
+</head>
+<body>
+  <h1>TSRC TF202611301457545859 · TVA Bridge PoC</h1>
+  <div class="tag">tsrc_test_id: TSRC_TC_20261201_7F3A9C</div>
+  <p id="ul" style="font-size:12px;color:#555"></p>
+  <pre id="out">waiting for bridge callbacks...</pre>
+  <script>
+    var log = [];
+    document.getElementById('ul').textContent = 'url: ' + location.href;
+
+    function mask(v) {
+      if (v === null || v === undefined) return String(v);
+      if (typeof v === 'string') {
+        if (v.length <= 6) return v.charAt(0) + '***(' + v.length + ')';
+        return v.slice(0, 3) + '***(' + v.length + ')';
+      }
+      if (Array.isArray(v)) return '[array ' + v.length + ']';
+      return String(v);
+    }
+    function walk(obj, depth) {
+      if (obj === null || typeof obj !== 'object') return mask(obj);
+      if (depth > 3) return '{...}';
+      var o = {};
+      Object.keys(obj).sort().forEach(function (k) { o[k] = walk(obj[k], (depth || 0) + 1); });
+      return o;
+    }
+    function render() {
+      document.getElementById('out').textContent = log.join('\n\n');
+    }
+    window.__cbDev = function (res) {
+      log.push('[core/getDeviceInfo] callback fired\nerrCode=' + res.errCode +
+               '\n' + JSON.stringify(walk(res, 0), null, 2));
+      render();
+    };
+    window.__cbUser = function (res) {
+      log.push('[core/getMainUserInfo] callback fired\nerrCode=' + res.errCode +
+               '\n' + JSON.stringify(walk(res, 0), null, 2));
+      render();
+    };
+    function callTva(method, cb) {
+      var p = encodeURIComponent(JSON.stringify({ callback: cb }));
+      window.location.href = 'tvajsbridge://core/' + method + '?params=' + p;
+    }
+    setTimeout(function () { callTva('getDeviceInfo', 'window.__cbDev'); }, 400);
+    setTimeout(function () { callTva('getMainUserInfo', 'window.__cbUser'); }, 1200);
+  </script>
+</body>
+</html>

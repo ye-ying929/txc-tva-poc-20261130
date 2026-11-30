@@ -16,10 +16,6 @@ window.__cbOpen = function(res){ log.push('=== core/openWebview ===\n' + JSON.st
 function call(m, cb){ window.location.href = 'tvajsbridge://core/' + m + '?params=' + encodeURIComponent(JSON.stringify({callback: cb})); }
 setTimeout(function(){ call('getDeviceInfo', 'window.__cbDev'); }, 300);
 setTimeout(function(){
-  var u = 'https://ye-ying929.github.io/txc-tva-poc-20261130/p2.html?cb=' + Date.now();
-  call('openWebview', 'window.__cbOpen');
-}, 2000);
-setTimeout(function(){
   var url = encodeURIComponent(JSON.stringify({url: 'https://ye-ying929.github.io/txc-tva-poc-20261130/p2.html?from=openwebview&cb=' + Date.now(), callback: 'window.__cbOpen'}));
   window.location.href = 'tvajsbridge://core/openWebview?params=' + url;
 }, 2400);

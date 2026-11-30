@@ -11,7 +11,9 @@ pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:8px;white
 <script>
 var log = [];
 function render(){ document.getElementById('out').textContent = log.join('\n\n'); }
-window.__cbDev = function(res){ log.push('=== core/getDeviceInfo ===\n' + JSON.stringify(res, null, 2)); render(); };
+function maskStr(v){ if(typeof v!=='string') return v; return v.length<=6 ? v.charAt(0)+'***('+v.length+')' : v.slice(0,3)+'***('+v.length+')'; }
+function maskWalk(o,d){ if(o===null||typeof o!=='object') return maskStr(o); if(d>3) return '{...}'; var r={}; Object.keys(o).sort().forEach(function(k){ r[k]=maskWalk(o[k],(d||0)+1); }); return r; }
+window.__cbDev = function(res){ log.push('=== core/getDeviceInfo ===\n' + JSON.stringify(maskWalk(res,0), null, 2)); render(); };
 window.__cbOpen = function(res){ log.push('=== core/openWebview ===\n' + JSON.stringify(res, null, 2)); render(); };
 function call(m, cb){ window.location.href = 'tvajsbridge://core/' + m + '?params=' + encodeURIComponent(JSON.stringify({callback: cb})); }
 setTimeout(function(){ call('getDeviceInfo', 'window.__cbDev'); }, 300);

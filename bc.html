@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broadcast injection probe</title>
+<style>body{font:15px/1.5 -apple-system,"PingFang SC",sans-serif;margin:0;padding:14px;background:#fff}
+h2{font-size:17px;margin:0 0 8px}pre{background:#f6f8fa;border:1px solid #ddd;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:13px}</style></head>
+<body>
+<h2>PUBLISHMSG_BROADCAST probe</h2>
+<div>url: <span id="u"></span></div>
+<pre id="out">waiting for dispatchEvent...</pre>
+<script>
+document.getElementById('u').textContent = location.href;
+window.TVAJSBridge = {
+  dispatchEvent: function (o) {
+    document.getElementById('out').textContent = 'BROADCAST RECEIVED (external app -> page JS)\n' + JSON.stringify(o, null, 2);
+  }
+};
+</script>
+</body></html>

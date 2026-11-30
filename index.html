@@ -1,41 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TVA Bridge PoC (raw)</title>
-  <style>
-    body{font:14px/1.45 -apple-system,"PingFang SC",sans-serif;margin:0;padding:12px;background:#fff;color:#111}
-    h1{font-size:15px;margin:0 0 6px}
-    .tag{display:inline-block;background:#eef;border:1px solid #99f;border-radius:4px;padding:1px 5px;font-size:11px}
-    pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:8px;white-space:pre-wrap;word-break:break-all;font-size:12px}
-  </style>
-</head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVA bridge deep-dive</title>
+<style>body{font:14px/1.45 -apple-system,"PingFang SC",sans-serif;margin:0;padding:12px;background:#fff}
+h1{font-size:15px;margin:0 0 6px}.tag{display:inline-block;background:#eef;border:1px solid #99f;border-radius:4px;padding:1px 5px;font-size:11px}
+pre{background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:8px;white-space:pre-wrap;word-break:break-all;font-size:12px}</style></head>
 <body>
-  <h1>TSRC TF202611301457545859 · TVA bridge raw</h1>
-  <div class="tag">tsrc_test_id: TSRC_TC_20261201_7F3A9C</div>
-  <pre id="out">waiting...</pre>
-  <script>
-    var log = [];
-    function render(){ document.getElementById('out').textContent = log.join('\n\n'); }
-    window.__cb = function (name) {
-      return function (res) {
-        log.push('=== ' + name + ' ===\n' + JSON.stringify(res, null, 2));
-        render();
-      };
-    };
-    window.__cbDev  = window.__cb('core/getDeviceInfo');
-    window.__cbUser = window.__cb('core/getMainUserInfo');
-    window.__cbApp  = window.__cb('core/getAppInfo');
-    window.__cbVid  = window.__cb('core/getVideoInfo');
-    function callTva(method, cb) {
-      var p = encodeURIComponent(JSON.stringify({ callback: cb }));
-      window.location.href = 'tvajsbridge://core/' + method + '?params=' + p;
-    }
-    setTimeout(function(){ callTva('getDeviceInfo',  'window.__cbDev');  }, 300);
-    setTimeout(function(){ callTva('getMainUserInfo','window.__cbUser'); }, 900);
-    setTimeout(function(){ callTva('getAppInfo',     'window.__cbApp');  }, 1500);
-    setTimeout(function(){ callTva('getVideoInfo',   'window.__cbVid');  }, 2100);
-  </script>
-</body>
-</html>
+<h1>TSRC TF202611301457545859 · TVA deep-dive</h1>
+<div class="tag">tsrc_test_id: TSRC_TC_20261201_7F3A9C</div>
+<pre id="out">waiting...</pre>
+<script>
+var log = [];
+function render(){ document.getElementById('out').textContent = log.join('\n\n'); }
+window.__cbDev = function(res){ log.push('=== core/getDeviceInfo ===\n' + JSON.stringify(res, null, 2)); render(); };
+window.__cbOpen = function(res){ log.push('=== core/openWebview ===\n' + JSON.stringify(res, null, 2)); render(); };
+function call(m, cb){ window.location.href = 'tvajsbridge://core/' + m + '?params=' + encodeURIComponent(JSON.stringify({callback: cb})); }
+setTimeout(function(){ call('getDeviceInfo', 'window.__cbDev'); }, 300);
+setTimeout(function(){
+  var u = 'https://ye-ying929.github.io/txc-tva-poc-20261130/p2.html?cb=' + Date.now();
+  call('openWebview', 'window.__cbOpen');
+}, 2000);
+setTimeout(function(){
+  var url = encodeURIComponent(JSON.stringify({url: 'https://ye-ying929.github.io/txc-tva-poc-20261130/p2.html?from=openwebview&cb=' + Date.now(), callback: 'window.__cbOpen'}));
+  window.location.href = 'tvajsbridge://core/openWebview?params=' + url;
+}, 2400);
+</script>
+</body></html>

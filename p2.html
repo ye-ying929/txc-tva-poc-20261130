@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2 openWebview</title>
+<style>body{font:15px/1.5 -apple-system,"PingFang SC",sans-serif;margin:0;padding:14px;background:#fff}
+h2{font-size:18px;color:#b00;margin:0 0 8px}pre{background:#f6f8fa;border:1px solid #ddd;padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:12px}</style></head>
+<body>
+<h2>P2 LOADED (core/openWebview)</h2>
+<div>url: <span id="u"></span></div>
+<pre id="out">calling core/getDeviceInfo from nested webview...</pre>
+<script>
+document.getElementById('u').textContent = location.href;
+window.__p2cb = function(res){ document.getElementById('out').textContent = 'nested webview bridge result:\n' + JSON.stringify(res, null, 2); };
+setTimeout(function(){
+  var p = encodeURIComponent(JSON.stringify({callback: 'window.__p2cb'}));
+  window.location.href = 'tvajsbridge://core/getDeviceInfo?params=' + p;
+}, 500);
+</script>
+</body></html>
